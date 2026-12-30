@@ -129,8 +129,10 @@ celerybeat.pid
 
 # Environments
 .env
-.venv
+.venv/
 env/
+envprojet/
+envProjet/
 venv/
 ENV/
 env.bak/
@@ -179,3 +181,4 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
