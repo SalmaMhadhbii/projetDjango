@@ -1,0 +1,18 @@
+<h1>Available Events</h1>
+
+{% for event in events %}
+    <div>
+        <h2>
+            <a href="{% url 'event_detail' event.pk %}">
+                {{ event.title }}
+            </a>
+        </h2>
+
+        <p>{{ event.category }}</p>
+        <p>{{ event.location }}</p>
+        <p>{{ event.event_date }}</p>
+    </div>
+
+{% empty %}
+    <p>No events available yet.</p>
+{% endfor %}

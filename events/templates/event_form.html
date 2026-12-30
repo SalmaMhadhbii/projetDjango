@@ -1,0 +1,11 @@
+<h1>Create an Event</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Create Event</button>
+</form>
+
+<a href="{% url 'event_list' %}">Cancel</a>
