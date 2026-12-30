@@ -1,5 +1,5 @@
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, ListView, DetailView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, DetailView, TemplateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 from events.forms import EventForm
@@ -63,3 +63,22 @@ class EventDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
             self.request.user.role == 'organizer'
             and event.organizer == self.request.user
         )
+
+class OrganizerDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    template_name = 'organizer_dashboard.html'
+
+    def test_func(self):
+        return self.request.user.role == 'organizer'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        events = Event.objects.filter(organizer=self.request.user)
+
+        context['events'] = events
+        context['total_events'] = events.count()
+        context['draft_events'] = events.filter(status=Event.Status.DRAFT).count()
+        context['published_events'] = events.filter(status=Event.Status.PUBLISHED).count()
+        context['cancelled_events'] = events.filter(status=Event.Status.CANCELLED).count()
+
+        return context

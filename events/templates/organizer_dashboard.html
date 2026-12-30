@@ -1,0 +1,40 @@
+<h1>Organizer Dashboard</h1>
+
+<h2>My Statistics</h2>
+
+<div>
+    <p>Total events: {{ total_events }}</p>
+    <p>Draft events: {{ draft_events }}</p>
+    <p>Published events: {{ published_events }}</p>
+    <p>Cancelled events: {{ cancelled_events }}</p>
+</div>
+
+<hr>
+
+<h2>My Events</h2>
+
+<a href="{% url 'event_create' %}">Create New Event</a>
+
+{% for event in events %}
+
+    <div>
+        <h3>{{ event.title }}</h3>
+
+        <p>Location: {{ event.location }}</p>
+        <p>Date: {{ event.event_date }}</p>
+        <p>Status: {{ event.get_status_display }}</p>
+
+        <a href="{% url 'event_detail' event.pk %}">View</a>
+
+        <a href="{% url 'event_update' event.pk %}">Edit</a>
+
+        <a href="{% url 'event_delete' event.pk %}">Delete</a>
+    </div>
+
+    <hr>
+
+{% empty %}
+
+    <p>You haven't created any events yet.</p>
+
+{% endfor %}

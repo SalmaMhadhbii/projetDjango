@@ -16,3 +16,9 @@
 {% empty %}
     <p>No events available yet.</p>
 {% endfor %}
+
+{% if user.is_authenticated and user.role == 'organizer' %}
+    <a href="{% url 'organizer_dashboard' %}">
+        My Dashboard
+    </a>
+{% endif %}
