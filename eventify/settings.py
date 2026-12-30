@@ -47,6 +47,7 @@ INSTALLED_APPS = [
 
     # My apps
     'accounts',
+    'events',
 ]
 
 MIDDLEWARE = [
