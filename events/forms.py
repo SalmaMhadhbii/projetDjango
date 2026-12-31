@@ -16,6 +16,7 @@ class EventForm(forms.ModelForm):
             'booking_deadline',
             'capacity',
             'status',
+            'image',
         ]
 
         widgets = {

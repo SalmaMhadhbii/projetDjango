@@ -37,6 +37,12 @@ class Event(models.Model):
         default=Status.DRAFT
     )
 
+    image = models.ImageField(
+    upload_to='events/',
+    blank=True,
+    null=True
+    )
+
     organizer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
