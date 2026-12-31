@@ -1,0 +1,65 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Eventify{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="form-card">
+
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <i class="fa-solid fa-sparkles fa-3x"
+                   style="color: var(--purple);"></i>
+            </div>
+
+            <h1>Join Eventify</h1>
+            <p>Create your account and start discovering experiences.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="mb-3">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="helptext">{{ field.help_text|safe }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-purple w-100 mt-3">
+                Create Account <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

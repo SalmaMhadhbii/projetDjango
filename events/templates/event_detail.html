@@ -1,0 +1,97 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} | Eventify{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="mb-4">
+        <a href="{% url 'event_list' %}">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to events
+        </a>
+    </div>
+
+    {% if event.image %}
+        <img src="{{ event.image.url }}"
+             alt="{{ event.title }}"
+             class="detail-image mb-4">
+    {% else %}
+        <div class="event-placeholder mb-4"
+             style="border-radius: 22px;">
+            <i class="fa-regular fa-image"></i>
+        </div>
+    {% endif %}
+
+    <div class="detail-box">
+
+        <span class="event-category">
+            {{ event.get_category_display }}
+        </span>
+
+        <h1 class="mt-3">{{ event.title }}</h1>
+
+        <p>{{ event.description }}</p>
+
+        <hr>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <p class="event-info">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <strong>Location:</strong> {{ event.location }}
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p class="event-info">
+                    <i class="fa-regular fa-calendar"></i>
+                    <strong>Date:</strong>
+                    {{ event.event_date|date:"d M Y, H:i" }}
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p class="event-info">
+                    <i class="fa-regular fa-clock"></i>
+                    <strong>Booking deadline:</strong>
+                    {{ event.booking_deadline|date:"d M Y, H:i" }}
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p class="event-info">
+                    <i class="fa-solid fa-users"></i>
+                    <strong>Capacity:</strong> {{ event.capacity }}
+                </p>
+            </div>
+
+        </div>
+
+        {% if user.is_authenticated and user == event.organizer %}
+
+            <hr>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a href="{% url 'event_update' event.pk %}"
+                   class="btn btn-purple">
+                    <i class="fa-solid fa-pen"></i> Edit Event
+                </a>
+
+                <a href="{% url 'event_delete' event.pk %}"
+                   class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash"></i> Delete Event
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
