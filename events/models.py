@@ -7,7 +7,9 @@ class Event(models.Model):
 
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Draft'
+        PENDING = 'pending', 'Pending'
         PUBLISHED = 'published', 'Published'
+        REJECTED = 'rejected', 'Rejected'
         CANCELLED = 'cancelled', 'Cancelled'
 
     class Category(models.TextChoices):

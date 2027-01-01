@@ -19,12 +19,21 @@ class EventForm(forms.ModelForm):
             'image',
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['status'].choices = [
+            (Event.Status.DRAFT, 'Draft'),
+            (Event.Status.PENDING, 'Submit for approval'),
+            (Event.Status.CANCELLED, 'Cancelled'),
+        ]
+        if self.instance.status in (Event.Status.PUBLISHED, Event.Status.REJECTED):
+            self.initial['status'] = Event.Status.PENDING
+
     def clean(self):
         cleaned_data = super().clean()
 
         event_date = cleaned_data.get('event_date')
         booking_deadline = cleaned_data.get('booking_deadline')
-
         now = timezone.now()
 
         # Vérifier que la date de l'événement est future
