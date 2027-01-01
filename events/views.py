@@ -1,6 +1,12 @@
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, ListView, DetailView, TemplateView, UpdateView
+from django.views.generic import (
+    CreateView, DeleteView, ListView,
+    DetailView, TemplateView, UpdateView
+)
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.utils import timezone
+from django.db import models
+from django.db.models import Sum
 
 from events.forms import EventForm
 from .models import Event
@@ -15,19 +21,47 @@ class EventListView(ListView):
         return Event.objects.filter(status=Event.Status.PUBLISHED)
 
 
-class EventDetailView(DetailView):
+class EventDetailView(LoginRequiredMixin, DetailView):
     model = Event
     template_name = 'event_detail.html'
     context_object_name = 'event'
 
     def get_queryset(self):
-        return Event.objects.filter(status=Event.Status.PUBLISHED)
+        user = self.request.user
 
+        if user.role == 'organizer':
+            return Event.objects.filter(
+                models.Q(organizer=user) |
+                models.Q(status=Event.Status.PUBLISHED)
+            ).distinct()
+
+        return Event.objects.filter(
+            status=Event.Status.PUBLISHED
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        event = self.object
+
+        reserved_places = event.reservations.filter(
+            status='confirmed'
+        ).aggregate(
+            total=Sum('number_of_places')
+        )['total'] or 0
+
+        context['available_places'] = (
+            event.capacity - reserved_places
+        )
+
+        context['now'] = timezone.now()
+
+        return context
 class EventCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Event
     form_class = EventForm
     template_name = 'event_form.html'
-    success_url = reverse_lazy('event_list')
+    success_url = reverse_lazy('events:event_list')
 
     def test_func(self):
         return self.request.user.role == 'organizer'
@@ -41,7 +75,7 @@ class EventUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Event
     form_class = EventForm
     template_name = 'event_form.html'
-    success_url = reverse_lazy('event_list')
+    success_url = reverse_lazy('events:event_list')
 
     def test_func(self):
         event = self.get_object()
@@ -54,7 +88,7 @@ class EventUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 class EventDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Event
     template_name = 'event_confirm_delete.html'
-    success_url = reverse_lazy('event_list')
+    success_url = reverse_lazy('events:event_list')
 
     def test_func(self):
         event = self.get_object()

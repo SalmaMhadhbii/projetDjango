@@ -1,0 +1,314 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Réservations des événements</h2>
+        <p class="text-muted">
+            Consultez les participants inscrits à vos événements.
+        </p>
+    </div>
+
+    <!-- Statistiques des réservations -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">
+                        Réservations confirmées
+                    </p>
+                    <h3 class="fw-bold text-success">
+                        {{ statistics.confirmed_count }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">
+                        Places réservées
+                    </p>
+                    <h3 class="fw-bold text-primary">
+                        {{ statistics.confirmed_places|default:0 }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-2">
+                        Réservations annulées
+                    </p>
+                    <h3 class="fw-bold text-danger">
+                        {{ statistics.cancelled_count }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filtres et recherche -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" class="row align-items-end g-3">
+
+                <!-- Filtrer par événement -->
+                <div class="col-md-4">
+
+                    <label for="event" class="form-label fw-bold">
+                        Filtrer par événement
+                    </label>
+
+                    <select name="event" id="event" class="form-select">
+
+                        <option value="">
+                            Tous mes événements
+                        </option>
+
+                        {% for event in events %}
+
+                            <option value="{{ event.id }}"
+                                {% if selected_event == event.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ event.title }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- Rechercher un participant -->
+                <div class="col-md-5">
+
+                    <label for="search" class="form-label fw-bold">
+                        Rechercher un participant
+                    </label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        id="search"
+                        class="form-control"
+                        placeholder="Nom d'utilisateur ou e-mail"
+                        value="{{ search_query }}"
+                    >
+
+                </div>
+
+                <!-- Bouton filtrer -->
+                <div class="col-md-3">
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa-solid fa-filter"></i>
+                        Filtrer
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- Réinitialiser les filtres -->
+            <div class="mt-3">
+
+                <a href="{% url 'bookings:organizer_reservations' %}"
+                   class="btn btn-outline-secondary btn-sm">
+
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Réinitialiser les filtres
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Tableau des réservations -->
+    {% if reservations %}
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Événement</th>
+                                <th>Participant</th>
+                                <th>Email</th>
+                                <th>Nombre de places</th>
+                                <th>Date de réservation</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for reservation in reservations %}
+
+                                <tr>
+
+                                    <td class="fw-bold">
+                                        {{ reservation.event.title }}
+                                    </td>
+
+                                    <td>
+                                        {{ reservation.participant.username }}
+                                    </td>
+
+                                    <td>
+                                        {{ reservation.participant.email|default:"Non renseigné" }}
+                                    </td>
+
+                                    <td>
+                                        {{ reservation.number_of_places }}
+                                    </td>
+
+                                    <td>
+                                        {{ reservation.reservation_date|date:"d/m/Y à H:i" }}
+                                    </td>
+
+                                    <td>
+                                        {% if reservation.status == 'confirmed' %}
+                                            <span class="badge bg-success">
+                                                Confirmée
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                Annulée
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+    <a href="{% url 'bookings:reservation_detail' reservation.id %}"
+       class="btn btn-sm btn-outline-primary">
+
+        <i class="fa-solid fa-eye"></i>
+        Détails
+
+    </a>
+</td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+
+                </div>
+
+                <!-- Pagination -->
+{% if page_obj.has_other_pages %}
+
+    <nav aria-label="Pagination des réservations">
+
+        <ul class="pagination justify-content-center mt-4">
+
+            <!-- Page précédente -->
+            {% if page_obj.has_previous %}
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}&event={{ selected_event|urlencode }}&search={{ search_query|urlencode }}">
+                        Précédent
+                    </a>
+                </li>
+
+            {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Précédent</span>
+                </li>
+
+            {% endif %}
+
+            <!-- Numéro de la page actuelle -->
+            <li class="page-item active">
+                <span class="page-link">
+                    {{ page_obj.number }}
+                </span>
+            </li>
+
+            <!-- Page suivante -->
+            {% if page_obj.has_next %}
+
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}&event={{ selected_event|urlencode }}&search={{ search_query|urlencode }}">
+                        Suivant
+                    </a>
+                </li>
+
+            {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Suivant</span>
+                </li>
+
+            {% endif %}
+
+        </ul>
+
+        <p class="text-muted text-center small">
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+            — {{ page_obj.paginator.count }} réservation(s)
+        </p>
+
+    </nav>
+
+{% endif %}
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="card shadow-sm border-0 text-center p-5">
+
+            <div class="card-body">
+
+                <h4 class="mb-3">Aucune réservation</h4>
+
+                <p class="text-muted">
+                    Aucune réservation ne correspond à votre recherche.
+                </p>
+
+                <a href="{% url 'bookings:organizer_reservations' %}"
+                   class="btn btn-outline-primary mt-3">
+
+                    Réinitialiser les filtres
+
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

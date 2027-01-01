@@ -1,0 +1,111 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Détails de la réservation</h2>
+        <p class="text-muted">
+            Consultez les informations détaillées du participant et de sa réservation.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0">
+                Informations de la réservation
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">Informations sur l'événement</h5>
+
+            <p>
+                <strong>Nom de l'événement :</strong>
+                {{ reservation.event.title }}
+            </p>
+
+            <p>
+                <strong>Lieu :</strong>
+                {{ reservation.event.location }}
+            </p>
+
+            <p>
+                <strong>Date de l'événement :</strong>
+                {{ reservation.event.event_date|date:"d/m/Y à H:i" }}
+            </p>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Informations sur le participant</h5>
+
+            <p>
+                <strong>Nom d'utilisateur :</strong>
+                {{ reservation.participant.username }}
+            </p>
+
+            <p>
+                <strong>Prénom :</strong>
+                {{ reservation.participant.first_name|default:"Non renseigné" }}
+            </p>
+
+            <p>
+                <strong>Nom :</strong>
+                {{ reservation.participant.last_name|default:"Non renseigné" }}
+            </p>
+
+            <p>
+                <strong>Email :</strong>
+                {{ reservation.participant.email|default:"Non renseigné" }}
+            </p>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Informations sur la réservation</h5>
+
+            <p>
+                <strong>Numéro de réservation :</strong>
+                #{{ reservation.id }}
+            </p>
+
+            <p>
+                <strong>Nombre de places :</strong>
+                {{ reservation.number_of_places }}
+            </p>
+
+            <p>
+                <strong>Date de réservation :</strong>
+                {{ reservation.reservation_date|date:"d/m/Y à H:i" }}
+            </p>
+
+            <p>
+                <strong>Statut :</strong>
+
+                {% if reservation.status == 'confirmed' %}
+                    <span class="badge bg-success">Confirmée</span>
+                {% else %}
+                    <span class="badge bg-secondary">Annulée</span>
+                {% endif %}
+            </p>
+
+            <div class="mt-4">
+                <a href="{% url 'bookings:organizer_reservations' %}"
+                   class="btn btn-outline-secondary">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Retour aux réservations
+
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

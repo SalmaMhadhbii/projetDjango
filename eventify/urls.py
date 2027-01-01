@@ -22,7 +22,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
-    path('', include('events.urls')),
+    path('', include(('events.urls', 'events'), namespace='events')),
+    path('bookings/', include('bookings.urls')),
 ]
 
 if settings.DEBUG:

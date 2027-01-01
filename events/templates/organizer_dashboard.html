@@ -62,7 +62,7 @@
             <p>All the events you've created.</p>
         </div>
 
-        <a href="{% url 'event_create' %}" class="btn btn-purple">
+        <a href="{% url 'events:event_create' %}" class="btn btn-purple">
             <i class="fa-solid fa-plus"></i>
             Create New Event
         </a>
@@ -115,17 +115,17 @@
 
                     <div class="d-flex gap-2 flex-wrap justify-content-md-end">
 
-                        <a href="{% url 'event_detail' event.pk %}"
+                        <a href="{% url 'events:event_detail' event.pk %}"
                            class="btn btn-outline-purple btn-sm">
                             View
                         </a>
 
-                        <a href="{% url 'event_update' event.pk %}"
+                        <a href="{% url 'events:event_update' event.pk %}"
                            class="btn btn-purple btn-sm">
                             Edit
                         </a>
 
-                        <a href="{% url 'event_delete' event.pk %}"
+                        <a href="{% url 'events:event_delete' event.pk %}"
                            class="btn btn-outline-danger btn-sm">
                             Delete
                         </a>
@@ -148,7 +148,7 @@
 
             <p>Start by creating your first event!</p>
 
-            <a href="{% url 'event_create' %}" class="btn btn-purple mt-3">
+            <a href="{% url 'events:event_create' %}" class="btn btn-purple mt-3">
                 Create Your First Event
             </a>
         </div>

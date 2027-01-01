@@ -25,7 +25,7 @@
                 </p>
 
                 {% if user.is_authenticated and user.role == 'organizer' %}
-                    <a href="{% url 'event_create' %}"
+                    <a href="{% url 'events:event_create' %}"
                        class="btn btn-purple mt-3">
                         <i class="fa-solid fa-plus"></i>
                         Create an Event
@@ -85,7 +85,7 @@
                             {{ event.event_date|date:"d M Y, H:i" }}
                         </p>
 
-                        <a href="{% url 'event_detail' event.pk %}"
+                        <a href="{% url 'events:event_detail' event.pk %}"
                            class="btn btn-purple w-100 mt-3">
                             View Details
                         </a>
