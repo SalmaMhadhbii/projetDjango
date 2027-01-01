@@ -33,7 +33,7 @@
 <nav class="navbar navbar-expand-lg navbar-light eventify-navbar sticky-top">
     <div class="container">
 
-        <a class="navbar-brand eventify-logo" href="{% url 'events:event_list' %}">
+        <a class="navbar-brand eventify-logo" href="{% url 'core:home' %}">
             <i class="fa-solid fa-calendar-heart"></i>
             Eventify
         </a>
@@ -50,10 +50,18 @@
 <ul class="navbar-nav mx-auto">
 
     <li class="nav-item">
-        <a class="nav-link" href="{% url 'events:event_list' %}">
-            Discover Events
-        </a>
-    </li>
+    <a class="nav-link {% if request.resolver_match.view_name == 'core:home' %}active fw-bold{% endif %}" href="{% url 'core:home' %}">Home</a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.view_name == 'core:catalogue' %}active fw-bold{% endif %}" href="{% url 'core:catalogue' %}">Discover Events</a>
+</li>
+
+{% if user.is_staff %}
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'admin:index' %}">Administration</a>
+</li>
+{% endif %}
 
     {% if user.is_authenticated and user.role == 'participant' %}
     <li class="nav-item">
@@ -138,9 +146,13 @@
 <!-- FOOTER -->
 <footer class="eventify-footer">
     <div class="container text-center">
-        <h4>Eventify <i class="fa-solid fa-sparkles"></i></h4>
+        <h4>Eventify</h4>
         <p>Discover moments. Create memories.</p>
-        <small>© 2026 Eventify. All rights reserved.</small>
+        <p>
+            <a class="text-reset" href="{% url 'core:home' %}">Home</a> ·
+            <a class="text-reset" href="{% url 'core:catalogue' %}">Discover Events</a>
+        </p>
+        <small>© {% now "Y" %} Eventify. All rights reserved.</small>
     </div>
 </footer>
 
